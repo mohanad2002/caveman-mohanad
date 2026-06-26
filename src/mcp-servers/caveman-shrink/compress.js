@@ -41,6 +41,13 @@ const LEADERS = new RegExp(
   'gim'
 );
 
+// CJK detection — Chinese, Japanese, Korean Unicode ranges.
+// In CJK-mixed text, English articles ("a/an/the") carry semantic weight
+// as specificity/quantity markers for embedded technical terms (e.g. "a LLM 模型",
+// "the MCP server"). Chinese has no article concept, so the English article is
+// the only way to express specificity. Skip ARTICLES removal when CJK is present.
+const CJK_RE = /[一-鿿　-〿ぁ-ヶ가-힣]/;
+
 const ARTICLES = /\b(?:a|an|the)\s+(?=[a-z])/gi;
 
 // Tokens we won't touch even if they sit inside prose.
@@ -78,12 +85,17 @@ function withProtectedSegments(text, transform) {
 }
 
 function compressProse(text) {
+  const hasCJK = CJK_RE.test(text);
   let s = text;
   s = s.replace(LEADERS, '');
   s = s.replace(PLEASANTRIES, '');
   s = s.replace(HEDGES, '');
   s = s.replace(FILLERS, '');
-  s = s.replace(ARTICLES, '');
+  // In CJK-mixed text, English articles are semantic — skip removal.
+  // Pure English: "a bug" → "bug" (fine). CJK-mixed: "a LLM 模型" → keep (article carries meaning).
+  if (!hasCJK) {
+    s = s.replace(ARTICLES, '');
+  }
   // Collapse repeated whitespace introduced by removals.
   s = s.replace(/[ \t]{2,}/g, ' ');
   s = s.replace(/\s+([,.;:!?])/g, '$1');
