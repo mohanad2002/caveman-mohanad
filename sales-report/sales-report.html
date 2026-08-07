@@ -25,6 +25,10 @@
     --bad-bg: #fbe9e6;
 
     --focus: #0f6f63;
+
+    --toggle-bg: #e3e7ea;
+    --toggle-active-bg: #16191d;
+    --toggle-active-text: #ffffff;
   }
 
   @media (prefers-color-scheme: dark) {
@@ -48,6 +52,10 @@
       --bad-bg: #3a1e1a;
 
       --focus: #38a692;
+
+      --toggle-bg: #2b3136;
+      --toggle-active-bg: #eef1f3;
+      --toggle-active-text: #14171a;
     }
   }
 
@@ -71,6 +79,10 @@
     --bad-bg: #3a1e1a;
 
     --focus: #38a692;
+
+    --toggle-bg: #2b3136;
+    --toggle-active-bg: #eef1f3;
+    --toggle-active-text: #14171a;
   }
 
   * { box-sizing: border-box; }
@@ -95,7 +107,12 @@
 
   header {
     max-width: 1080px;
-    margin: 0 auto 28px;
+    margin: 0 auto 20px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
   }
 
   .eyebrow {
@@ -118,6 +135,33 @@
   .sub {
     color: var(--text-muted);
     font-size: 13.5px;
+  }
+
+  .metric-toggle {
+    display: inline-flex;
+    background: var(--toggle-bg);
+    border-radius: 999px;
+    padding: 3px;
+    gap: 2px;
+    flex-shrink: 0;
+  }
+
+  .metric-toggle button {
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 7px 16px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+
+  .metric-toggle button.active {
+    background: var(--toggle-active-bg);
+    color: var(--toggle-active-text);
   }
 
   .totals {
@@ -218,9 +262,12 @@
 <body>
 
 <header>
-  <p class="eyebrow">MTD vs Target</p>
-  <h1>Tons: Target, BSE &amp; Sales</h1>
-  <p class="sub">Aggregated from the Data consolidation sheet</p>
+  <div>
+    <p class="eyebrow">MTD vs Target</p>
+    <h1 id="pageTitle">Target, BSE &amp; Sales</h1>
+    <p class="sub">Aggregated from the Data consolidation sheet</p>
+  </div>
+  <div class="metric-toggle" id="metricToggle" role="group" aria-label="Metric"></div>
 </header>
 
 <div class="totals" id="totals"></div>
@@ -229,27 +276,27 @@
   <div class="card">
     <div class="card-head">
       <h2>By Category</h2>
-      <span class="legend-note">Tons</span>
+      <span class="legend-note" id="unitCategory"></span>
     </div>
     <div class="chart-wrap"><canvas id="chartCategory"></canvas></div>
   </div>
   <div class="card">
     <div class="card-head">
       <h2>By Channel</h2>
-      <span class="legend-note">Tons</span>
+      <span class="legend-note" id="unitChannel"></span>
     </div>
     <div class="chart-wrap"><canvas id="chartChannel"></canvas></div>
   </div>
   <div class="card">
     <div class="card-head">
       <h2>By Region</h2>
-      <span class="legend-note">Tons</span>
+      <span class="legend-note" id="unitRegion"></span>
     </div>
     <div class="chart-wrap"><canvas id="chartRegion"></canvas></div>
   </div>
 </div>
 
-<footer>Metric: Tons &middot; Source: Data sheet (Target / BSE / Sales Tons)</footer>
+<footer>Source: Data sheet (Target / BSE / Sales)</footer>
 
 <script>/*!
  * Chart.js v4.5.1
@@ -267,9 +314,15 @@
 //# sourceMappingURL=chart.umd.min.js.map
 </script>
 <script>
-const DATA = {"by_category": [{"label": "Coffee", "target": 79.365, "bse": 88.473, "sales": 88.473}, {"label": "Food", "target": 48.06, "bse": 32.713, "sales": 32.723}, {"label": "Dairy", "target": 46.725, "bse": 40.605, "sales": 38.673}, {"label": "NUT", "target": 36.0, "bse": 38.76, "sales": 37.056}, {"label": "Chocolate", "target": 8.964, "bse": 9.069, "sales": 9.069}], "by_channel": [{"label": "Sub-Distributor", "target": 165.362, "bse": 147.125, "sales": 147.243}, {"label": "Medical WH", "target": 53.752, "bse": 62.495, "sales": 58.751}], "by_region": [{"label": "Center", "target": 107.763, "bse": 101.157, "sales": 99.675}, {"label": "South", "target": 105.264, "bse": 100.31, "sales": 98.167}, {"label": "NE", "target": 6.087, "bse": 8.152, "sales": 8.152}], "totals": {"target": 219.114, "bse": 209.62, "sales": 205.994}, "meta": {"metric": "Tons", "source": "Data sheet (Target / BSE / Sales Tons)"}};
+const DATA = {"metrics": {"tons": {"label": "Tons", "suffix": " t", "dims": {"by_category": [{"label": "Coffee", "target": 79.365, "bse": 88.473, "sales": 88.473}, {"label": "Food", "target": 48.06, "bse": 32.713, "sales": 32.723}, {"label": "Dairy", "target": 46.725, "bse": 40.605, "sales": 38.673}, {"label": "NUT", "target": 36.0, "bse": 38.76, "sales": 37.056}, {"label": "Chocolate", "target": 8.964, "bse": 9.069, "sales": 9.069}], "by_channel": [{"label": "Sub-Distributor", "target": 165.362, "bse": 147.125, "sales": 147.243}, {"label": "Medical WH", "target": 53.752, "bse": 62.495, "sales": 58.751}], "by_region": [{"label": "Center", "target": 107.763, "bse": 101.157, "sales": 99.675}, {"label": "South", "target": 105.264, "bse": 100.31, "sales": 98.167}, {"label": "NE", "target": 6.087, "bse": 8.152, "sales": 8.152}]}, "totals": {"target": 219.114, "bse": 209.62, "sales": 205.994}}, "nns_usd": {"label": "NNS USD", "suffix": "", "dims": {"by_category": [{"label": "Coffee", "target": 595668.735, "bse": 661646.681, "sales": 661746.681}, {"label": "NUT", "target": 582213.942, "bse": 630813.881, "sales": 603249.738}, {"label": "Dairy", "target": 451512.904, "bse": 417965.292, "sales": 395324.871}, {"label": "Food", "target": 241078.031, "bse": 168908.084, "sales": 168959.375}, {"label": "Chocolate", "target": 112577.008, "bse": 115221.249, "sales": 115221.249}], "by_channel": [{"label": "Sub-Distributor", "target": 1209399.319, "bse": 1107579.304, "sales": 1108646.673}, {"label": "Medical WH", "target": 773651.301, "bse": 886975.884, "sales": 835855.242}], "by_region": [{"label": "Center", "target": 1027705.884, "bse": 972572.851, "sales": 962599.713}, {"label": "South", "target": 871529.123, "bse": 912501.659, "sales": 872421.523}, {"label": "NE", "target": 83815.614, "bse": 109480.678, "sales": 109480.678}]}, "totals": {"target": 1983050.62, "bse": 1994555.187, "sales": 1944501.914}}}, "meta": {"source": "Data sheet (Target / BSE / Sales)"}};
+const METRIC_KEYS = Object.keys(DATA.metrics);
+let currentMetric = METRIC_KEYS[0];
+const charts = {};
 
-function fmt(n) {
+function fmt(n, metric) {
+  if (metric === 'nns_usd') {
+    return '$' + n.toLocaleString(undefined, { maximumFractionDigits: 0 });
+  }
   return n.toLocaleString(undefined, { maximumFractionDigits: 1 });
 }
 
@@ -280,8 +333,23 @@ function achievementChip(sales, target) {
   return '<span class="chip ' + cls + '">' + Math.round(pct * 100) + '% of target</span>';
 }
 
+function renderToggle() {
+  const el = document.getElementById('metricToggle');
+  el.innerHTML = METRIC_KEYS.map(k =>
+    '<button data-metric="' + k + '" class="' + (k === currentMetric ? 'active' : '') + '">' +
+    DATA.metrics[k].label + '</button>'
+  ).join('');
+  el.querySelectorAll('button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      currentMetric = btn.dataset.metric;
+      render();
+    });
+  });
+}
+
 function renderTotals() {
-  const t = DATA.totals;
+  const m = DATA.metrics[currentMetric];
+  const t = m.totals;
   const el = document.getElementById('totals');
   el.innerHTML = [
     ['Target', t.target, 'target'],
@@ -289,27 +357,37 @@ function renderTotals() {
     ['Sales', t.sales, 'sales']
   ].map(([label, val, cls]) =>
     '<div class="stat"><div class="label">' + label + '</div>' +
-    '<div class="value num ' + cls + '">' + fmt(val) + '</div></div>'
+    '<div class="value num ' + cls + '">' + fmt(val, currentMetric) + '</div></div>'
   ).join('') +
   '<div class="stat"><div class="label">Achievement</div>' +
   '<div class="value">' + achievementChip(t.sales, t.target) + '</div></div>';
 }
 
-function makeChart(canvasId, rows) {
-  const ctx = document.getElementById(canvasId).getContext('2d');
+function upsertChart(canvasId, rows, unitLabel) {
   const styles = getComputedStyle(document.documentElement);
   const color = (name) => styles.getPropertyValue(name).trim();
+  const cfg = {
+    labels: rows.map(r => r.label),
+    datasets: [
+      { label: 'Target', data: rows.map(r => r.target), backgroundColor: color('--target'), borderRadius: 3, maxBarThickness: 34 },
+      { label: 'BSE', data: rows.map(r => r.bse), backgroundColor: color('--bse'), borderRadius: 3, maxBarThickness: 34 },
+      { label: 'Sales', data: rows.map(r => r.sales), backgroundColor: color('--sales'), borderRadius: 3, maxBarThickness: 34 }
+    ]
+  };
 
-  new Chart(ctx, {
+  if (charts[canvasId]) {
+    const c = charts[canvasId];
+    c.data.labels = cfg.labels;
+    c.data.datasets.forEach((ds, i) => { ds.data = cfg.datasets[i].data; });
+    c.options.scales.y.title.text = unitLabel;
+    c.update();
+    return;
+  }
+
+  const ctx = document.getElementById(canvasId).getContext('2d');
+  charts[canvasId] = new Chart(ctx, {
     type: 'bar',
-    data: {
-      labels: rows.map(r => r.label),
-      datasets: [
-        { label: 'Target', data: rows.map(r => r.target), backgroundColor: color('--target'), borderRadius: 3, maxBarThickness: 34 },
-        { label: 'BSE', data: rows.map(r => r.bse), backgroundColor: color('--bse'), borderRadius: 3, maxBarThickness: 34 },
-        { label: 'Sales', data: rows.map(r => r.sales), backgroundColor: color('--sales'), borderRadius: 3, maxBarThickness: 34 }
-      ]
-    },
+    data: cfg,
     options: {
       responsive: true,
       maintainAspectRatio: false,
@@ -321,7 +399,7 @@ function makeChart(canvasId, rows) {
           labels: { color: color('--text'), boxWidth: 10, boxHeight: 10, usePointStyle: true, pointStyle: 'circle' }
         },
         tooltip: {
-          callbacks: { label: (ctx) => ctx.dataset.label + ': ' + fmt(ctx.parsed.y) + ' t' }
+          callbacks: { label: (ctx) => ctx.dataset.label + ': ' + fmt(ctx.parsed.y, currentMetric) }
         }
       },
       scales: {
@@ -330,17 +408,35 @@ function makeChart(canvasId, rows) {
           beginAtZero: true,
           grid: { color: color('--grid') },
           ticks: { color: color('--text-muted') },
-          title: { display: true, text: 'Tons', color: color('--text-muted') }
+          title: { display: true, text: unitLabel, color: color('--text-muted') }
         }
       }
     }
   });
 }
 
-renderTotals();
-makeChart('chartCategory', DATA.by_category);
-makeChart('chartChannel', DATA.by_channel);
-makeChart('chartRegion', DATA.by_region);
+function render() {
+  const m = DATA.metrics[currentMetric];
+  document.getElementById('pageTitle').textContent = 'Target, BSE & Sales — ' + m.label;
+  document.getElementById('unitCategory').textContent = m.label;
+  document.getElementById('unitChannel').textContent = m.label;
+  document.getElementById('unitRegion').textContent = m.label;
+
+  renderToggle();
+  renderTotals();
+  upsertChart('chartCategory', m.dims.by_category, m.label);
+  upsertChart('chartChannel', m.dims.by_channel, m.label);
+  upsertChart('chartRegion', m.dims.by_region, m.label);
+
+  // tooltip callbacks capture currentMetric by closure at chart-creation time only,
+  // so refresh them on every metric switch
+  Object.values(charts).forEach(c => {
+    c.options.plugins.tooltip.callbacks.label = (ctx) => ctx.dataset.label + ': ' + fmt(ctx.parsed.y, currentMetric);
+    c.update();
+  });
+}
+
+render();
 </script>
 </body>
 </html>
